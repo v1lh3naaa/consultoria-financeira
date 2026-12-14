@@ -121,12 +121,12 @@ export async function POST(request: Request) {
     const resend = new Resend(apiKey);
 
     const { error } = await resend.emails.send({
-      from: "Consultoria Financeira <onboarding@resend.dev>",
+      from: "Orbisnex <onboarding@resend.dev>",
       to: [contactEmail],
       replyTo: email,
       subject: `Novo pedido de consultoria: ${servico}`,
       text: `
-NOVO PEDIDO DE CONSULTORIA FINANCEIRA
+NOVO PEDIDO DE CONTACTO — ORBISNEX
 
 Nome: ${nome}
 Empresa: ${empresa || "Não indicada"}

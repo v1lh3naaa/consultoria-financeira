@@ -1,0 +1,13 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { SkeletonMetricGrid } from "@/app/components/Skeleton";
+
+type Summary = { reports: number; indicators: number; documents: number; upcomingObligations: number; unreadNotifications: number; latestPeriod: string };
+export default function PortalDashboard() {
+  const [summary, setSummary] = useState<Summary | null>(null); const [error, setError] = useState("");
+  useEffect(() => { void Promise.all(["/api/relatorios?pagina=1&tamanhoPagina=1", "/api/indicadores?pagina=1&tamanhoPagina=1", "/api/documentos?pagina=1&tamanhoPagina=1", "/api/obrigacoes-fiscais?proximosDias=30&pagina=1&tamanhoPagina=1", "/api/notificacoes?pagina=1&tamanhoPagina=1"].map(async (url) => { const response = await fetch(url, { cache: "no-store" }); const data = await response.json(); if (!response.ok) throw new Error(data.mensagem || "Não foi possível carregar o resumo."); return data; })).then(([reports, indicators, docs, obligations, notifications]) => setSummary({ reports: reports.total ?? reports.items?.length ?? 0, indicators: indicators.total ?? indicators.items?.length ?? 0, documents: docs.total ?? docs.items?.length ?? 0, upcomingObligations: obligations.total ?? obligations.items?.length ?? 0, unreadNotifications: notifications.naoLidasTotal ?? 0, latestPeriod: indicators.items?.[0] ? `${String(indicators.items[0].mes).padStart(2, "0")}/${indicators.items[0].ano}` : "Sem dados" })).catch((reason) => setError(reason instanceof Error ? reason.message : "Falha ao carregar o resumo.")); }, []);
+  if (error) return <p className="form-error" role="alert">{error}</p>;
+  return <section className="portal-dashboard"><h2>Área financeira</h2><p>Consulte os conteúdos partilhados pela equipa responsável pela sua empresa.</p>{!summary ? <SkeletonMetricGrid count={6} /> : <div className="portal-summary-grid"><Link href="/portal/relatorios"><small>Relatórios publicados</small><strong>{summary.reports}</strong></Link><Link href="/portal/indicadores"><small>Períodos financeiros</small><strong>{summary.indicators}</strong></Link><Link href="/portal/documentos"><small>Documentos disponíveis</small><strong>{summary.documents}</strong></Link><Link href="/portal/obrigacoes"><small>Obrigações nos próximos 30 dias</small><strong>{summary.upcomingObligations}</strong></Link><Link href="/portal/notificacoes"><small>Notificações por ler</small><strong>{summary.unreadNotifications}</strong></Link><Link href="/portal/indicadores"><small>Período mais recente</small><strong>{summary.latestPeriod}</strong></Link></div>}</section>;
+}

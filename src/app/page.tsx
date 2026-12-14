@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import ContactForm from "./components/ContactForm";
 import AssistantChat from "./components/AssistantChat";
+import BrandLogo from "./components/BrandLogo";
 const navigation = [
   { label: "Início", href: "#inicio" },
+  { label: "Sobre Nós", href: "#sobre" },
   { label: "Serviços", href: "#servicos" },
   { label: "Diferenciais", href: "#diferenciais" },
-  { label: "Depoimentos", href: "#depoimentos" },
-  { label: "Contactos", href: "#contactos" },
-  { label: "Sobre nós", href: "#sobre" },
-  { label: "Estrutura", href: "#estrutura" },
+  { label: "Contacto", href: "#contactos" },
+  { label: "Portal do Cliente", href: "/login" },
 ];
 
 const heroSlides = [
@@ -24,6 +24,7 @@ const heroSlides = [
 export default function Home() {
 
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [previousSlideIndex, setPreviousSlideIndex] = useState<number | null>(null);
 
@@ -77,24 +78,32 @@ export default function Home() {
     <main>
       <header className={`navbar ${isScrolled ? "navbar-scrolled" : ""}`}>
         <a href="#inicio" className="brand">
-          <span className="brand-symbol">CF</span>
-
-          <span className="brand-name">
-            CONSULTORIA
-            <small>FINANCEIRA</small>
-          </span>
+          <BrandLogo className="brand-logo" />
         </a>
 
-        <nav className="nav-links">
+        <nav id="primary-navigation" className={`nav-links ${isMenuOpen ? "is-open" : ""}`}>
           {navigation.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a key={item.href} href={item.href} onClick={() => setIsMenuOpen(false)}>
               {item.label}
             </a>
           ))}
         </nav>
 
-        <a href="#portal" className="portal-button">
-          Portal do Cliente
+        <button
+          type="button"
+          className="mobile-nav-toggle"
+          aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-controls="primary-navigation"
+          aria-expanded={isMenuOpen}
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+
+        <a href="#contactos" className="portal-button">
+          Solicitar Consulta
         </a>
       </header>
 
@@ -121,19 +130,18 @@ export default function Home() {
 
         <div className="hero-content">
           <span className="hero-tag">
-            CONSULTORIA FINANCEIRA EM ANGOLA
+            ORBISNEX · CONSULTORIA EM ANGOLA
           </span>
 
           <h1>
-            Estratégia financeira
+            ORBISNEX
             <br />
-            para um <span>futuro sólido.</span>
+            <span className="hero-subtitle">Consultoria inteligente para um futuro mais sólido.</span>
           </h1>
 
           <p>
-            Ajudamos empresas e empresários a compreender
-            melhor a sua realidade financeira, tomar decisões
-            estratégicas e construir negócios sustentáveis.
+            Soluções estratégicas em consultoria, contabilidade e gestão,
+            para impulsionar o crescimento do seu negócio.
           </p>
 
           <div className="hero-actions">
@@ -141,14 +149,14 @@ export default function Home() {
               Conheça os nossos serviços <span>→</span>
             </a>
 
-            <a href="#sobre" className="secondary-button">
-              Sobre a empresa
+            <a href="#contactos" className="secondary-button">
+              Solicitar Consulta
             </a>
           </div>
 
           <div className="hero-note">
             <span className="gold-line" />
-            <span>Clareza financeira. Decisões inteligentes.</span>
+            <span>Consultoria • Soluções • Resultados</span>
           </div>
         </div>
 
@@ -179,7 +187,7 @@ export default function Home() {
             </button>
           </div>
 
-          <span>EXCELÊNCIA · ESTRATÉGIA · CONFIANÇA</span>
+          <span>JUNTOS, CONSTRUÍMOS GRANDES CONQUISTAS</span>
         </div>
       </section>
 
@@ -321,7 +329,7 @@ export default function Home() {
             <article className="differential-item">
               <span className="differential-number">01</span>
               <div>
-                <h3>Visão estratégica</h3>
+                <h3>Resultados comprovados</h3>
                 <p>
                   Analisamos a realidade financeira da empresa
                   para apoiar decisões alinhadas com os seus
@@ -333,7 +341,7 @@ export default function Home() {
             <article className="differential-item">
               <span className="differential-number">02</span>
               <div>
-                <h3>Soluções personalizadas</h3>
+                <h3>Compromisso com o cliente</h3>
                 <p>
                   Cada empresa possui características próprias.
                   Por isso, adaptamos o acompanhamento às
@@ -345,7 +353,7 @@ export default function Home() {
             <article className="differential-item">
               <span className="differential-number">03</span>
               <div>
-                <h3>Rigor e transparência</h3>
+                <h3>Soluções inovadoras</h3>
                 <p>
                   Trabalhamos com análise estruturada,
                   informação organizada e apresentação clara
@@ -357,7 +365,7 @@ export default function Home() {
             <article className="differential-item">
               <span className="differential-number">04</span>
               <div>
-                <h3>Acompanhamento profissional</h3>
+                <h3>Profissionalismo e confiança</h3>
                 <p>
                   Valorizamos a proximidade com os clientes,
                   o acompanhamento contínuo e a evolução
@@ -622,7 +630,7 @@ export default function Home() {
             </div>
 
             <div className="contact-highlight">
-              <span>CONSULTORIA FINANCEIRA</span>
+              <span>ORBISNEX</span>
               <p>
                 Informação clara para decisões empresariais
                 mais conscientes.
@@ -661,7 +669,7 @@ export default function Home() {
             </div>
 
             <div className="about-image-label">
-              <span>CONSULTORIA FINANCEIRA</span>
+              <span>ORBISNEX</span>
               <p>Compromisso com a excelência.</p>
             </div>
 
@@ -671,16 +679,13 @@ export default function Home() {
           <div className="about-content">
             <span className="section-tag">QUEM SOMOS</span>
 
-            <h2>
-              Conhecimento que transforma
-              <span> decisões em resultados.</span>
-            </h2>
+            <h2>Quem Somos?</h2>
 
             <p className="about-lead">
-              Somos uma empresa de consultoria financeira
-              dedicada a apoiar empresas e empresários
-              na compreensão da sua realidade financeira
-              e na construção de decisões mais conscientes.
+              A Orbisnex é uma consultoria moderna e dinâmica,
+              comprometida em oferecer soluções eficientes,
+              com foco na excelência, inovação e no sucesso
+              dos nossos clientes.
             </p>
 
             <p className="about-description">
@@ -708,7 +713,7 @@ export default function Home() {
             </div>
 
             <a href="#contactos" className="about-button">
-              Conheça os nossos serviços <span>→</span>
+              Saiba Mais <span>→</span>
             </a>
           </div>
 
@@ -839,13 +844,22 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="brand-statement" aria-label="Mensagem institucional">
+        <div>
+          <span className="section-tag">ORBISNEX</span>
+          <h2>Juntos, construímos grandes conquistas.</h2>
+        </div>
+        <a href="#contactos" className="primary-button">
+          Fale Connosco <span>→</span>
+        </a>
+      </section>
+
       <footer className="site-footer" id="rodape">
         <div className="footer-container">
 
           <div className="footer-brand">
             <a href="#inicio" className="footer-logo">
-              <span className="footer-logo-symbol">CF</span>
-              <span>CONSULTORIA FINANCEIRA</span>
+              <BrandLogo appearance="light" className="footer-brand-logo" />
             </a>
 
             <p>
@@ -888,7 +902,7 @@ export default function Home() {
 
         <div className="footer-bottom">
           <p>
-            © {new Date().getFullYear()} Consultoria Financeira.
+            © {new Date().getFullYear()} Orbisnex.
             Todos os direitos reservados.
           </p>
           <p>Angola | Soluções financeiras para empresas</p>
