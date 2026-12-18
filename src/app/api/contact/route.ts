@@ -1,11 +1,10 @@
 
-import { Resend } from "resend";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 
 export async function POST(request: Request) {
   try {
-    const apiKey = process.env.RESEND_API_KEY;
+    const apiKey = process.env.BREVO_API_KEY;
     const contactEmail = process.env.CONTACT_EMAIL;
 
     if (!apiKey || !contactEmail) {
@@ -117,15 +116,23 @@ export async function POST(request: Request) {
       );
     }
 
-    // Enviar email
-    const resend = new Resend(apiKey);
-
-    const { error } = await resend.emails.send({
-      from: "Orbisnex <onboarding@resend.dev>",
-      to: [contactEmail],
-      replyTo: email,
-      subject: `Novo pedido de consultoria: ${servico}`,
-      text: `
+    // Enviar email através da API transaccional Brevo
+    const brevoResponse = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        "api-key": apiKey,
+      },
+      body: JSON.stringify({
+        sender: {
+          name: "Orbisnex",
+          email: "orbisnex2026@gmail.com",
+        },
+        to: [{ email: contactEmail }],
+        replyTo: { email },
+        subject: `Novo pedido de consultoria: ${servico}`,
+        textContent: `
 NOVO PEDIDO DE CONTACTO — ORBISNEX
 
 Nome: ${nome}
@@ -137,10 +144,15 @@ Serviço pretendido: ${servico}
 Mensagem:
 ${mensagem}
       `,
+      }),
     });
 
-    if (error) {
-      console.error("Erro Resend:", error);
+    if (!brevoResponse.ok) {
+      const errorDetails = await brevoResponse.text();
+      console.error("Erro da API transaccional Brevo:", {
+        status: brevoResponse.status,
+        details: errorDetails.slice(0, 2000),
+      });
 
       return Response.json(
         { error: "Não foi possível enviar o pedido. Tente novamente." },
